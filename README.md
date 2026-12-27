@@ -1,151 +1,181 @@
-# YouXNG
+<h1 align="center">YouXNG</h1>
 
-YouXNG is a simple video downloader that runs on your own computer. It works with YouTube, Twitter (X), TikTok and Reddit. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to do the downloading, and it shows a clean page in your web browser.
+<p align="center">A simple video downloader that runs on your own computer, powered by <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>.</p>
 
-Nothing is sent to any server of ours. The app only runs on your machine, and only you can open it.
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.9%2B-3776AB?style=flat-square" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-555555?style=flat-square" alt="Linux and Windows">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-2ea44f?style=flat-square" alt="GPL-3.0 licence">
+</p>
 
-## What you need
+<p align="center">
+  <a href="#installation">Installation</a> |
+  <a href="#usage">Usage</a> |
+  <a href="#supported-sites-and-formats">Supported sites</a> |
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-- Python 3.9 or newer
-- [ffmpeg](https://ffmpeg.org/) (needed to join video and audio, and to make MP3 files)
-- A web browser
+<p align="center">
+  <img src="macOSyouXNG.png" alt="YouXNG open in Safari at 127.0.0.1:3003" width="100%">
+</p>
 
-On Windows, get Python from [python.org](https://www.python.org/downloads/). During setup, tick **Add Python to PATH**.
+## Features
+
+- Picks the platform from the link you paste or drop
+- Saves video or audio, with a choice of resolution
+- Shows live progress, plus the thumbnail and length of each video
+- Offers to check for ffmpeg again, or to retry a failed download
+- Has dark mode, custom file names and custom background colours (beta)
+- Checks for new versions of YouXNG and yt-dlp
+
+YouXNG only listens on `127.0.0.1`, so other devices on your network cannot reach it. Nothing is sent to any server of ours.
 
 ## Installation
 
-**Step 1: Get the code**
+You need Python 3.9 or newer, [ffmpeg](https://ffmpeg.org/), Git and a web browser.
 
+### 1. Install the requirements
+
+<details>
+<summary><b>Debian / Ubuntu</b></summary>
+
+```bash
+sudo apt install ffmpeg git python3-venv
 ```
+
+</details>
+
+<details>
+<summary><b>Arch</b></summary>
+
+```bash
+sudo pacman -S ffmpeg git python
+```
+
+</details>
+
+<details>
+<summary><b>Fedora</b></summary>
+
+```bash
+sudo dnf install ffmpeg-free git python3
+```
+
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+Get Python from [python.org](https://www.python.org/downloads/) and tick **Add Python to PATH** during setup. Then run:
+
+```powershell
+winget install Gyan.FFmpeg
+winget install Git.Git
+```
+
+Open a new terminal afterwards so it can find them.
+
+</details>
+
+### 2. Get the code
+
+```bash
 git clone https://github.com/kynorie/youxng.git
 cd youxng
 ```
 
-**Step 2: Install ffmpeg**
+### 3. Set up Python
 
-On Debian or Ubuntu: (APT)
+Linux:
 
-```
-sudo apt install ffmpeg
-```
-
-On Arch: (Pacman)
-
-```
-sudo pacman -S ffmpeg
-```
-
-On Fedora: (DNF)
-
-```
-sudo dnf install ffmpeg
-```
-
-On Windows: (Winget)
-
-```
-winget install Gyan.FFmpeg
-```
-
-After this, close your terminal and open a new one so it can find ffmpeg.
-
-**Step 3: Install the Python packages**
-
-It is best to use a virtual environment so nothing else on your system is changed.
-
-On Linux:
-
-```
+```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install flask yt-dlp
 ```
 
-On Windows (PowerShell):
+Windows (PowerShell):
 
-```
+```powershell
 python -m venv venv
 venv\Scripts\Activate.ps1
 pip install flask yt-dlp
 ```
 
-If PowerShell says scripts are blocked, run this once and try again:
+In Command Prompt, use `venv\Scripts\activate.bat` instead. If PowerShell blocks scripts, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
-```
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
+### 4. Run it
 
-On Windows (Command Prompt), use this line instead of the `Activate.ps1` line:
-
-```
-venv\Scripts\activate.bat
-```
-
-## Running
-
-Start the app:
-
-```
+```bash
 python youxng.py
 ```
 
-Your browser should open by itself. If it does not, go to:
+Your browser should open by itself. If it does not, go to `http://127.0.0.1:3003`. Press `Ctrl+C` in the terminal to stop.
 
-```
-http://127.0.0.1:3003
-```
+Next time, activate the virtual environment again and run `python youxng.py`.
 
-To stop the app, go back to the terminal and press `Ctrl+C`.
+## Usage
 
-Next time, you only need to activate the virtual environment again and then run `python youxng.py` from the project folder. On Linux, activate it with `source venv/bin/activate`. On Windows, use `venv\Scripts\Activate.ps1` in PowerShell or `venv\Scripts\activate.bat` in Command Prompt.
+1. Paste or drop a link on the **Home** tab.
+2. Press Enter, or click the arrow button.
+3. When you see **Download ready!**, choose a resolution if asked and click a download button.
 
-## How to use it
+| Tab | What it does |
+| --- | --- |
+| **Home** | Downloads videos and audio |
+| **Updates** | Checks for new versions of YouXNG and yt-dlp |
+| **Settings** | Dark mode, default platform, resolution, type, file name, sidebar gap and advanced options |
+| **Donation** | Ways to support development |
 
-1. Open the **Home** tab.
-2. Click the platform button next to the arrow button. Choose **YouTube**, **Twitter**, **TikTok** or **Reddit**.
-3. Paste a link into the box and press Enter, or click the arrow button.
-4. When you see "Download ready!", click **Download MP4** or **Download MP3**.
+## Supported sites and formats
 
-## Platforms
+| Site | Links |
+| --- | --- |
+| YouTube | `youtube.com`, `youtu.be` |
+| Twitter (X) | `x.com`, `twitter.com` |
+| TikTok | `tiktok.com` |
+| Reddit | `reddit.com`, `redd.it` |
+| SoundCloud | `soundcloud.com` |
+| Twitch | `twitch.tv` |
+| Bluesky | `bsky.app` |
+| Newgrounds | `newgrounds.com` |
 
-YouXNG checks that your link matches the platform you picked. If it does not match, you will see an error.
+| Type | Formats |
+| --- | --- |
+| Video | MP4, MKV |
+| Audio | MP3, OGG, M4A, FLAC, WAV, OPUS |
 
-- **YouTube**: links with `youtube.com/` or `youtu.be`
-- **Twitter (X)**: links with `twitter.com/` or `x.com/`
-- **TikTok**: links with `tiktok.com/`, including short links like `vm.tiktok.com/`
-- **Reddit**: links with `reddit.com/` or `redd.it/`, including `v.redd.it/` links
+MP4 and MP3 are the defaults. You can change them under **Settings**, then **Advanced Settings**.
 
-Twitter links only work for posts that have a video. Some posts, like protected or age-restricted ones, may not download because X can ask for a login.
+Links need to point to a post with video or audio. Private and sign-in-only posts may not download.
 
-TikTok and Reddit links also need to point to a post with a video. Private posts will not work.
+## Troubleshooting
 
-## Tabs
+| Problem | What to do |
+| --- | --- |
+| **Is ffmpeg installed?** | Install ffmpeg, then click **Check ffmpeg again**. If it is still not found, restart YouXNG. |
+| The site is rate limiting you | Wait a few minutes, then click **Try again**. |
+| Downloads have stopped working | Run `pip install -U yt-dlp` with the virtual environment active. |
+| Temp folder or disk is full | Free some space, then click **Try again**. |
 
-- **Home**: the main downloader.
-- **Updates**: checks if there is a new version of YouXNG, and a new version of yt-dlp.
-- **Settings**: dark mode, default platform, hardcoded resolution, hardcoded type, file name, and sidebar gap.
-- **Store**: a preview of YouXNG+. It is not for sale yet.
-
-## Keeping yt-dlp up to date
-
-These sites change often, so yt-dlp needs updates to keep working. If downloads stop working, update it:
-
-```
-pip install -U yt-dlp
-```
-
-## Files
+## Project layout
 
 ```
 youxng/
-  youxng.py          the backend (Flask and yt-dlp)
-  static/
-    index.html       the whole web page
+├── youxng.py
+├── static/
+│   └── index.html
+├── macoSyouXNG.png
+├── LICENSE
+└── README.md
 ```
 
 ## Good to know
 
-- Your settings are saved in your browser, not in a file.
-- The platform you pick in the dropdown is only kept until you close the page. To change it for good, use the **Default Platform** setting.
-- The app only listens on `127.0.0.1`, so other devices on your network cannot reach it.
-- Only download videos that you have the right to download. Do not share other people's videos without their permission.
+- Settings are saved in your browser, not in a file.
+- Finished files are kept for up to 30 minutes, and only the latest 8.
+- Only download videos that you have the right to download, and do not share other people's videos without permission.
+
+## Licence
+
+YouXNG is released under the [GNU General Public License v3.0](LICENSE).
