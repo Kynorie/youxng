@@ -1,4 +1,4 @@
-import json, os, re, shutil, tempfile, threading, time, uuid, webbrowser
+import errno, glob, json, os, re, shutil, tempfile, threading, time, uuid, webbrowser
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -14,6 +14,11 @@ app = Flask(__name__)
 JOBS, FILES = {}, {}
 TTL = 1800  # seconds a finished file stays available
 
+KEEP = 8
+NET = {
+    "quiet": True, "noplaylist": True, "retries": 5, "fragment_retries": 10, "extractor_retries": 3,
+    "retry_sleep_functions": {k: lambda n: min(2 ** n, 15) for k in ("http", "fragment", "extractor")},
+}
 
 PLATFORMS = {
     "youtube": ("youtu.be", "youtube.com"),
@@ -46,6 +51,55 @@ def clean_url(raw, platform="youtube"):
     return raw if ok else None
 
 
+def known_error(e):
+    s = str(e).lower()
+    if getattr(e, "errno", None) == errno.ENOSPC or "no space left" in s:
+        return "Your temp folder or disk is full. Free some space and try again."
+    if "http error 429" in s or "too many requests" in s or "rate-limit" in s or "rate limit" in s:
+        return "The site is rate limiting you. Wait a few minutes and try again."
+    if "not a bot" in s or "sign in" in s or "log in" in s or "login required" in s:
+        return "The site wants a sign-in. If you have been downloading a lot, wait a while and try again."
+    if "http error 403" in s:
+        return "The site blocked the request (403). Wait a bit, or update yt-dlp."
+
+
+def short_error(e):
+    lines = re.sub(r"\x1b\[[0-9;]*m", "", str(e)).replace("ERROR: ", "").strip().splitlines()
+    return lines[0][:160] if lines else type(e).__name__
+
+
+def refresh_path():
+    if os.name != "nt":
+        return
+    import winreg
+    paths = os.environ.get("PATH", "").split(os.pathsep)
+    for hive, key in ((winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+                      (winreg.HKEY_CURRENT_USER, "Environment")):
+        try:
+            with winreg.OpenKey(hive, key) as k:
+                for p in os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]).split(os.pathsep):
+                    if p and p not in paths:
+                        paths.append(p)
+        except OSError:
+            pass
+    os.environ["PATH"] = os.pathsep.join(paths)
+
+
+def drop(token):
+    f = FILES.pop(token, None)
+    if f:
+        shutil.rmtree(f[2], ignore_errors=True)
+
+
+def clean_old():
+    for d in glob.glob(os.path.join(tempfile.gettempdir(), "youxng-*")):
+        try:
+            if time.time() - os.path.getmtime(d) > TTL:
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            pass
+
+
 def fetch_json(url):
     with urlopen(Request(url, headers={"User-Agent": "YouXNG"}), timeout=8) as r:
         return json.load(r)
@@ -69,15 +123,16 @@ def info():
     if not url:
         return jsonify(error=f"Please add a {NAMES[platform]} link!"), 400
     try:
-        with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True}) as y:
+        with yt_dlp.YoutubeDL(dict(NET)) as y:
             d = y.extract_info(url, download=False)
-    except Exception:
-        return jsonify(error="Couldn't find that video."), 400
+    except Exception as e:
+        return jsonify(error=known_error(e) or "Couldn't find that video."), 400
     heights = sorted({f["height"] for f in d.get("formats", [])
                       if f.get("height") and f.get("vcodec") != "none"}, reverse=True)
     formats = d.get("formats") or []
     audio_only = not heights and bool(formats) and all(f.get("vcodec") == "none" for f in formats)
-    return jsonify(title=d.get("title") or "video", heights=heights, url=url, audio_only=audio_only)
+    return jsonify(title=d.get("title") or "video", heights=heights, url=url, audio_only=audio_only,
+                   thumb=d.get("thumbnail"), duration=d.get("duration_string"))
 
 
 def run_job(jid, url, fmt, res, j):
@@ -103,7 +158,7 @@ def run_job(jid, url, fmt, res, j):
         pct = int(sum(parts.values()) / max(streams, len(parts)) * 100)
         job["pct"] = max(job["pct"], min(99, pct))
 
-    opts = {"quiet": True, "noplaylist": True, "progress_hooks": [hook],
+    opts = {**NET, "progress_hooks": [hook],
             "outtmpl": os.path.join(tmp, "out.%(ext)s")}
     if fmt in AUDIO_CODECS:
         opts.update(format="bestaudio/best", postprocessors=[
@@ -116,15 +171,22 @@ def run_job(jid, url, fmt, res, j):
         with yt_dlp.YoutubeDL(opts) as y:
             d = y.extract_info(url, download=True)
         f = next(x for x in os.listdir(tmp) if x.startswith("out."))
-    except Exception:
+    except Exception as e:
         shutil.rmtree(tmp, ignore_errors=True)
-        job.update(status="error", error="Download failed. Is ffmpeg installed?")
+        refresh_path()
+        error = known_error(e)
+        if not error:
+            missing = not (shutil.which("ffmpeg") and shutil.which("ffprobe"))
+            error = "Download failed. Is ffmpeg installed?" if missing else "Download failed. " + short_error(e)
+        job.update(status="error", error=error)
         return
     title = re.sub(r'[\\/:*?"<>|]+', "", d.get("title") or "").strip()
     custom = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "", str(j.get("custom") or "")).strip(" .")[:100]
     base = custom or (title if j.get("name") == "title" and title else "youxng-video")
     token = uuid.uuid4().hex
     FILES[token] = (os.path.join(tmp, f), f"{base}.{f.rsplit('.', 1)[-1]}", tmp, time.time())
+    for old, _ in sorted(list(FILES.items()), key=lambda i: i[1][3])[:-KEEP]:
+        drop(old)
     job.update(status="done", pct=100, token=token)
 
 
@@ -172,6 +234,7 @@ def check(name):
     fn = CHECKS.get(name)
     if not fn:
         return jsonify(error="Unknown check"), 404
+    refresh_path()
     return jsonify(ok=fn())
 
 
@@ -205,6 +268,7 @@ def updates():
 
 
 if __name__ == "__main__":
+    clean_old()
     threading.Thread(target=sweep, daemon=True).start()
     threading.Timer(1, lambda: webbrowser.open(f"http://{HOST}:{PORT}")).start()
     app.run(HOST, PORT)
