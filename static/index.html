@@ -61,6 +61,8 @@ input[type=checkbox]:checked::after{left:22px;background:var(--fg)}
 .tag{padding:1px 6px;border:1px solid var(--mut);color:var(--mut);font-size:11px}
 .set input[type=text]{flex:none;width:210px;height:34px;padding:0 10px;font-size:14px}
 input[type=color]{width:46px;height:32px;padding:0;border:1px solid var(--line);background:none;cursor:pointer}
+#chk button{margin-top:8px}
+.thumb{display:block;width:100%;max-height:220px;object-fit:contain;margin-bottom:10px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .spin{animation:spin 1.2s linear infinite}
 #chk{position:fixed;bottom:28px;left:calc(var(--nw,190px) + (100vw - var(--nw,190px))/2);transform:translateX(-50%);margin:0;z-index:9;text-align:center}
@@ -180,14 +182,14 @@ const t=(s,tag='div')=>Object.assign(document.createElement(tag),{textContent:s}
 const short=s=>s.slice(0,15).trimEnd();
 const msg=$('#msg'),url=$('#url');
 const P={
- youtube:{name:'YouTube',ph:'youtube.com/...',re:/youtube\.com\/|youtu\.be/i},
- twitter:{name:'Twitter',ph:'x.com/...',re:/(twitter|x)\.com\//i},
- tiktok:{name:'TikTok',ph:'tiktok.com/...',re:/tiktok\.com\//i},
- reddit:{name:'Reddit',ph:'reddit.com/...',re:/reddit\.com\/|redd\.it\//i},
- soundcloud:{name:'SoundCloud',ph:'soundcloud.com/...',re:/soundcloud\.com\//i},
- twitch:{name:'Twitch',ph:'twitch.tv/...',re:/twitch\.tv\//i},
- bluesky:{name:'Bluesky',ph:'bsky.app/...',re:/bsky\.app\//i},
- newgrounds:{name:'Newgrounds',ph:'newgrounds.com/...',re:/newgrounds\.com\//i}
+ youtube:{name:'YouTube',ph:'youtube.com/...',d:['youtube.com','youtu.be']},
+ twitter:{name:'Twitter',ph:'x.com/...',d:['x.com','twitter.com']},
+ tiktok:{name:'TikTok',ph:'tiktok.com/...',d:['tiktok.com']},
+ reddit:{name:'Reddit',ph:'reddit.com/...',d:['reddit.com','redd.it']},
+ soundcloud:{name:'SoundCloud',ph:'soundcloud.com/...',d:['soundcloud.com']},
+ twitch:{name:'Twitch',ph:'twitch.tv/...',d:['twitch.tv']},
+ bluesky:{name:'Bluesky',ph:'bsky.app/...',d:['bsky.app']},
+ newgrounds:{name:'Newgrounds',ph:'newgrounds.com/...',d:['newgrounds.com']}
 };
 for(const k in P)P[k].icon=$('#pmenu [data-p='+k+'] svg').outerHTML;
 let plat=P[cfg.platform]?cfg.platform:'youtube';
@@ -205,6 +207,32 @@ addEventListener('click',()=>setMenu(false));
 addEventListener('keydown',e=>e.key==='Escape'&&setMenu(false));
 pick(plat);
 function show(cls,...kids){msg.className='card '+cls;msg.replaceChildren(...kids);msg.hidden=false}
+const link=v=>(v.match(/https?:\/\/\S+/i)||[v.trim()])[0];
+function detect(v){
+ try{
+  v=link(v);
+  const h=new URL(/^https?:/i.test(v)?v:'https://'+v).hostname;
+  return Object.keys(P).find(k=>P[k].d.some(d=>h===d||h.endsWith('.'+d)));
+ }catch{}
+}
+url.addEventListener('input',()=>{const k=detect(url.value);if(k&&k!==plat)pick(k)});
+const onHome=()=>$('#home').classList.contains('on');
+const fill=v=>{if(!v||busy)return;url.value=link(v);url.dispatchEvent(new Event('input'));url.focus()};
+addEventListener('paste',e=>{if(onHome()&&!e.target.matches('input')){e.preventDefault();fill(e.clipboardData.getData('text'))}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();if(onHome())fill(e.dataTransfer.getData('text'))});
+const btn=(textContent,onclick)=>Object.assign(document.createElement('button'),{className:'b',textContent,onclick});
+const has=n=>fetch('/api/check/'+n).then(r=>r.json()).then(j=>j.ok).catch(()=>false);
+function fail(m,again,cls='err'){
+ const acts=t('');acts.className='acts';
+ if(/ffmpeg installed\?|ffmpeg still/i.test(m))acts.append(btn('Check ffmpeg again',async()=>{
+  show('ok',t('Checking ffmpeg...'));
+  const ok=await has('ffmpeg')&&await has('ffprobe');
+  fail(ok?'ffmpeg is installed. Try the download again.':'ffmpeg still cannot be found.',again,ok?'ok':'err');
+ }));
+ acts.append(btn('Try again',again));
+ show(cls,t(m),acts);
+}
 ['focus','click','input'].forEach(e=>url.addEventListener(e,()=>msg.classList.contains('err')&&(msg.hidden=true)));
 url.addEventListener('input',()=>msg.classList.contains('ready')&&(msg.hidden=true));
 async function post(p,body){
@@ -230,8 +258,9 @@ async function prep(fmt,res){
 }
 async function go(){
  if(busy)return;
- const v=url.value.trim();
- if(!P[plat].re.test(v))return show('err',t('Please add a '+P[plat].name+' link!'));
+ const v=link(url.value),found=detect(v);
+ if(!found)return show('err',t('Please add a '+P[plat].name+' link!'));
+ pick(found);
  busy=true;show('ok',t('Finding video...'));
  try{
   cur=await post('/api/info',{url:v,platform:plat});cur.platform=plat;cur.files={};
@@ -244,7 +273,7 @@ async function go(){
    if(f===auto){saveFile(cur.files[f].token);await wait(400)}
   }
   busy=false;ready();
- }catch(e){busy=false;show('err',t(e.message))}
+ }catch(e){busy=false;fail(e.message,go)}
 }
 function ready(sel='best'){
  const q=document.createElement('select');
@@ -257,13 +286,19 @@ function ready(sel='best'){
   if(have&&have.res===want&&await alive(have.token))return saveFile(have.token);
   busy=true;
   try{const token=await prep(k,want||'best');cur.files[k]={token,res:want};busy=false;saveFile(token);ready(q.value)}
-  catch(e){busy=false;show('err',t(e.message))}
+  catch(e){busy=false;fail(e.message,()=>ready(q.value))}
  }});
  const acts=t('');acts.className='acts';
  if(cfg.res==='choose'&&!cur.audio_only)acts.append(q);
  if(!cur.audio_only)acts.append(b('Download '+lab(cfg.vfmt),cfg.vfmt));
  acts.append(b('Download '+lab(cfg.afmt),cfg.afmt));
- show('ready',t('Download ready!','b'),t(cur.audio_only?'Click the button to download the audio.':'Click one of the buttons to download the video.'),acts);
+ const meta=[];
+ if(cur.thumb){
+  const i=Object.assign(new Image(),{className:'thumb',alt:'',referrerPolicy:'no-referrer'});
+  i.onerror=()=>i.remove();i.src=cur.thumb;meta.push(i);
+ }
+ meta.push(t(cur.title+(cur.duration?' ('+cur.duration+')':'')));
+ show('ready',...meta,t('Download ready!','b'),t(cur.audio_only?'Click the button to download the audio.':'Click one of the buttons to download the video.'),acts);
 }
 $('#go').onclick=go;
 url.addEventListener('keydown',e=>e.key==='Enter'&&go());
@@ -288,8 +323,11 @@ async function updates(){
   kids.push(yt);box.replaceChildren(...kids);
  }catch{box.replaceChildren(t("Couldn't check for updates."))}
 }
+const CHK=[...$('#chk').childNodes];
 async function checks(){
- const box=$('#chk'),label=box.querySelector('span'),bad=[];
+ const box=$('#chk'),bad=[];
+ box.className='card ready';box.hidden=false;box.replaceChildren(...CHK);
+ const label=box.querySelector('span');
  for(const n of ['ffmpeg','ffprobe','yt-dlp']){
   label.textContent='Checking '+n+'...';
   const [r]=await Promise.all([fetch('/api/check/'+n).then(r=>r.json()).catch(()=>({ok:false})),wait(450)]);
@@ -297,7 +335,7 @@ async function checks(){
  }
  if(!bad.length){box.hidden=true;return}
  box.className='card err';
- box.replaceChildren(t('WARNING!','b'),...bad.map(n=>t('['+n+'] cannot be found!')));
+ box.replaceChildren(t('WARNING!','b'),...bad.map(n=>t('['+n+'] cannot be found!')),btn('Check again',checks));
 }
 checks();
 </script></body></html>
