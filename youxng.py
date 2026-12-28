@@ -6,7 +6,7 @@ import yt_dlp
 from flask import Flask, jsonify, request, send_file, send_from_directory
 from yt_dlp.version import __version__ as YTDLP_VERSION
 
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 REPO = "kynorie/youxng"
 HOST, PORT = "127.0.0.1", 3003
 
@@ -115,6 +115,11 @@ def index():
     return send_from_directory(app.root_path + "/static", "index.html")
 
 
+@app.get("/macOSyouXNG.png")
+def screenshot():
+    return send_from_directory(app.root_path, "macOSyouXNG.png")
+
+
 @app.post("/api/info")
 def info():
     j = request.json or {}
@@ -135,12 +140,35 @@ def info():
                    thumb=d.get("thumbnail"), duration=d.get("duration_string"))
 
 
+@app.get("/api/search")
+def search():
+    q = request.args.get("q", "").strip()[:200]
+    start = max(0, request.args.get("start", 0, type=int))
+    if not q:
+        return jsonify(results=[], more=False)
+    try:
+        with yt_dlp.YoutubeDL({**NET, "extract_flat": "in_playlist"}) as y:
+            d = y.extract_info(f"ytsearch{start + 11}:{q}", download=False)
+        found = [e for e in d.get("entries") or [] if e and e.get("id")]
+    except Exception:
+        return jsonify(error="Failed to fetch results."), 502
+    results = [dict(id=e["id"], title=e.get("title") or "video",
+                    author=e.get("channel") or e.get("uploader") or "Unknown")
+               for e in found[start:start + 10] if e.get("availability") != "unlisted"]
+    return jsonify(results=results, more=len(found) > start + 10)
+
+
 def run_job(jid, url, fmt, res, j):
     job = JOBS[jid]
     tmp = tempfile.mkdtemp(prefix="youxng-")
     parts = {}
 
+    def stop(_=None):
+        if job.get("cancel"):
+            raise yt_dlp.utils.DownloadCancelled()
+
     def hook(d):
+        stop()
         if d.get("status") not in ("downloading", "finished"):
             return
         if d["status"] == "finished":
@@ -158,7 +186,7 @@ def run_job(jid, url, fmt, res, j):
         pct = int(sum(parts.values()) / max(streams, len(parts)) * 100)
         job["pct"] = max(job["pct"], min(99, pct))
 
-    opts = {**NET, "progress_hooks": [hook],
+    opts = {**NET, "progress_hooks": [hook], "postprocessor_hooks": [stop],
             "outtmpl": os.path.join(tmp, "out.%(ext)s")}
     if fmt in AUDIO_CODECS:
         opts.update(format="bestaudio/best", postprocessors=[
@@ -171,6 +199,7 @@ def run_job(jid, url, fmt, res, j):
         with yt_dlp.YoutubeDL(opts) as y:
             d = y.extract_info(url, download=True)
         f = next(x for x in os.listdir(tmp) if x.startswith("out."))
+        stop()
     except Exception as e:
         shutil.rmtree(tmp, ignore_errors=True)
         refresh_path()
@@ -204,6 +233,13 @@ def prepare():
     JOBS[jid] = dict(status="running", pct=0, ts=time.time())
     threading.Thread(target=run_job, args=(jid, url, fmt, res, j), daemon=True).start()
     return jsonify(job=jid)
+
+
+@app.post("/api/cancel/<jid>")
+def cancel(jid):
+    if jid in JOBS:
+        JOBS[jid]["cancel"] = True
+    return jsonify(ok=True)
 
 
 @app.get("/api/progress/<jid>")
