@@ -34,6 +34,24 @@ YouXNG only listens on `127.0.0.1`, so other devices on your network cannot reac
 
 You need Python 3.9 or newer, [ffmpeg](https://ffmpeg.org/), Git and a web browser.
 
+### Quick setup
+
+Get the code (clone it or download the ZIP from GitHub), open a terminal in the folder and run one command. It installs whatever is missing, sets up Python and starts YouXNG. Run the same command each time you want to start it.
+
+Linux (apt, pacman or dnf):
+
+```bash
+bash setup.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+The steps below do the same thing by hand.
+
 ### 1. Install the requirements
 
 <details>
@@ -126,6 +144,7 @@ Next time, activate the virtual environment again and run `python youxng.py`.
 | **Updates** | Checks for new versions of YouXNG and yt-dlp |
 | **Settings** | Dark mode, default platform, resolution, type, file name, sidebar gap and advanced options |
 | **Donation** | Ways to support development |
+| **About** | What YouXNG is and what it supports |
 
 ## Supported sites and formats
 
@@ -165,7 +184,9 @@ youxng/
 ├── youxng.py
 ├── static/
 │   └── index.html
-├── macoSyouXNG.png
+├── macOSyouXNG.png
+├── setup.sh
+├── setup.ps1
 ├── LICENSE
 └── README.md
 ```
