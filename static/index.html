@@ -69,6 +69,47 @@ input[type=color]{width:46px;height:32px;padding:0;border:1px solid var(--line);
 #chk.ready{display:flex;align-items:center;gap:10px}
 .upbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;height:44px;border:1px solid var(--line);background:var(--in);color:var(--fg);text-decoration:none}
 .cmd{display:block;margin-top:4px;padding:8px 10px;background:var(--in);border:1px solid var(--line);font:13px ui-monospace,monospace;user-select:all}
+.sep{margin:22px 0;border:0;border-top:1px solid var(--line)}
+#sopen{width:100%;height:46px;display:flex;align-items:center;gap:10px}
+#sopen svg{transform:scaleX(-1)}
+dialog{width:min(640px,calc(100vw - 24px));height:min(720px,calc(100vh - 32px));padding:0;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.shead{display:flex;padding:12px;border-bottom:1px solid var(--line)}
+.shead input[type=text]{min-width:0}
+.shead button{width:46px;height:46px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-left:0;background:var(--in);color:var(--fg);font:24px/1 system-ui,sans-serif;cursor:pointer}
+#sclose{margin-left:8px;border-left:1px solid var(--line)}
+#sbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column}
+#sempty{margin:auto;display:flex;flex-direction:column;gap:10px;width:min(440px,100%);text-align:center}
+#sempty p{margin:0 0 6px}
+#sempty button{height:46px}
+.line{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.line button{flex:none}
+.shot{display:block;width:100%;height:auto}
+#about h3{margin:20px 0 6px;font-size:15px}
+#about p,#about ul{margin:0;line-height:1.6}
+#about a{color:inherit}
+.hit{display:flex;gap:12px;width:100%;padding:8px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hit:hover,.hit:focus-visible{background:var(--deep)}
+.hit img{width:160px;aspect-ratio:16/9;object-fit:cover;flex:none;background:var(--deep)}
+.hit span{min-width:0;overflow-wrap:anywhere}
+.hit b,.hit small{display:block}
+.hit small{margin-top:4px;color:var(--mut)}
+#sstat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;text-align:center}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes rise-err{from{opacity:0;transform:translateY(8px)}}
+@keyframes rise-ready{from{opacity:0;transform:translateY(8px)}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,14px)}}
+@keyframes toast-err{from{opacity:0;transform:translate(-50%,14px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+section.on,.ok{animation:rise .2s ease-out}
+.err{animation:rise-err .2s ease-out}
+.ready{animation:rise-ready .2s ease-out}
+#pmenu{animation:drop .15s ease-out}
+#chk.ready{animation:toast .25s ease-out}
+#chk.err{animation:toast-err .25s ease-out}
+@media(prefers-reduced-motion:reduce){section.on,.card,#chk,#pmenu{animation:none!important}}
+@media(max-width:480px){.hit img{width:112px}}
 @media(max-width:600px){nav{width:56px}nav h1,nav span{display:none}#chk{left:50%}}
 </style></head><body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="ng-grad" x1="50%" y1="0%" x2="50%" y2="153.355%"><stop stop-color="#FF9D00" offset="0%"/><stop stop-color="#FF0B33" offset="100%"/></linearGradient></defs></svg>
@@ -79,6 +120,7 @@ input[type=color]{width:46px;height:32px;padding:0;border:1px solid var(--line);
 <button data-t="updates"><svg viewBox="0 0 24 24" fill="none"><path d="M17 17H17.01M15.6 14H18C18.9319 14 19.3978 14 19.7654 14.1522C20.2554 14.3552 20.6448 14.7446 20.8478 15.2346C21 15.6022 21 16.0681 21 17C21 17.9319 21 18.3978 20.8478 18.7654C20.6448 19.2554 20.2554 19.6448 19.7654 19.8478C19.3978 20 18.9319 20 18 20H6C5.06812 20 4.60218 20 4.23463 19.8478C3.74458 19.6448 3.35523 19.2554 3.15224 18.7654C3 18.3978 3 17.9319 3 17C3 16.0681 3 15.6022 3.15224 15.2346C3.35523 14.7446 3.74458 14.3552 4.23463 14.1522C4.60218 14 5.06812 14 6 14H8.4M12 15V4M12 4L15 7M12 4L9 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Updates</span></button>
 <button data-t="settings"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.7848 0.449982C13.8239 0.449982 14.7167 1.16546 14.9122 2.15495L14.9991 2.59495C15.3408 4.32442 17.1859 5.35722 18.9016 4.7794L19.3383 4.63233C20.3199 4.30175 21.4054 4.69358 21.9249 5.56605L22.7097 6.88386C23.2293 7.75636 23.0365 8.86366 22.2504 9.52253L21.9008 9.81555C20.5267 10.9672 20.5267 13.0328 21.9008 14.1844L22.2504 14.4774C23.0365 15.1363 23.2293 16.2436 22.7097 17.1161L21.925 18.4339C21.4054 19.3064 20.3199 19.6982 19.3382 19.3676L18.9017 19.2205C17.1859 18.6426 15.3408 19.6754 14.9991 21.405L14.9122 21.845C14.7167 22.8345 13.8239 23.55 12.7848 23.55H11.2152C10.1761 23.55 9.28331 22.8345 9.08781 21.8451L9.00082 21.4048C8.65909 19.6754 6.81395 18.6426 5.09822 19.2205L4.66179 19.3675C3.68016 19.6982 2.59465 19.3063 2.07505 18.4338L1.2903 17.1161C0.770719 16.2436 0.963446 15.1363 1.74956 14.4774L2.09922 14.1844C3.47324 13.0327 3.47324 10.9672 2.09922 9.8156L1.74956 9.52254C0.963446 8.86366 0.77072 7.75638 1.2903 6.8839L2.07508 5.56608C2.59466 4.69359 3.68014 4.30176 4.66176 4.63236L5.09831 4.77939C6.81401 5.35722 8.65909 4.32449 9.00082 2.59506L9.0878 2.15487C9.28331 1.16542 10.176 0.449982 11.2152 0.449982H12.7848ZM12 15.3C13.8225 15.3 15.3 13.8225 15.3 12C15.3 10.1774 13.8225 8.69998 12 8.69998C10.1774 8.69998 8.69997 10.1774 8.69997 12C8.69997 13.8225 10.1774 15.3 12 15.3Z" fill="currentColor"/></svg><span>Settings</span></button>
 <button data-t="donate"><svg viewBox="-2 -1.5 24 24" fill="currentColor"><path d="M9 13.858h-.051A.949.949 0 0 1 8 12.909a1 1 0 1 0-2 0 2.949 2.949 0 0 0 2.949 2.949H9v1a1 1 0 0 0 2 0v-1a3 3 0 0 0 0-6v-2h.022c.54 0 .978.438.978.978a1 1 0 0 0 2 0 2.978 2.978 0 0 0-2.978-2.978H11v-1a1 1 0 0 0-2 0v1a3 3 0 1 0 0 6v2zm2 0v-2a1 1 0 0 1 0 2zm-2-6v2a1 1 0 1 1 0-2zm1 13c-5.523 0-10-4.477-10-10s4.477-10 10-10 10 4.477 10 10-4.477 10-10 10z"/></svg><span>Donation</span></button>
+<button data-t="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v2"/></svg><span>About</span></button>
 </nav>
 <div id="chk" class="card ready"><svg class="spin" viewBox="0 0 16 16" fill="none"><g fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8z" opacity=".2"/><path d="M7.25.75A.75.75 0 018 0a8 8 0 018 8 .75.75 0 01-1.5 0A6.5 6.5 0 008 1.5a.75.75 0 01-.75-.75z"/></g></svg><span>Checking ffmpeg...</span></div>
 <main>
@@ -98,6 +140,8 @@ input[type=color]{width:46px;height:32px;padding:0;border:1px solid var(--line);
   </div></div>
  <button id="go" aria-label="Send"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" fill="currentColor" d="M1.513 1.96a1.374 1.374 0 011.499-.21l19.335 9.215a1.146 1.146 0 010 2.07L3.012 22.25a1.374 1.374 0 01-1.947-1.46L2.49 12 1.065 3.21a1.374 1.374 0 01.448-1.25zm2.375 10.79l-1.304 8.042L21.031 12 2.584 3.208l1.304 8.042h7.362a.75.75 0 010 1.5H3.888z"/></svg></button></div>
  <div id="msg" class="card" hidden></div>
+ <hr class="sep">
+ <button class="b" id="sopen"><svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0 0 11.6 0l43.6-43.5a8.2 8.2 0 0 0 0-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg>Search YouTube</button>
  <p class="promo" id="promo"><span>Promote YouXNG! Allow other people to discover the locally hosted video downloader!</span><button id="hidepromo" aria-label="Hide promotion" title="Hide"><svg viewBox="0 0 24 24" fill="none"><path d="M2.99902 3L20.999 21M9.8433 9.91364C9.32066 10.4536 8.99902 11.1892 8.99902 12C8.99902 13.6569 10.3422 15 11.999 15C12.8215 15 13.5667 14.669 14.1086 14.133M6.49902 6.64715C4.59972 7.90034 3.15305 9.78394 2.45703 12C3.73128 16.0571 7.52159 19 11.9992 19C13.9881 19 15.8414 18.4194 17.3988 17.4184M10.999 5.04939C11.328 5.01673 11.6617 5 11.9992 5C16.4769 5 20.2672 7.94291 21.5414 12C21.2607 12.894 20.8577 13.7338 20.3522 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
 </section>
 <section id="updates"><h2>Updates</h2><div id="upd"></div></section>
@@ -123,7 +167,27 @@ input[type=color]{width:46px;height:32px;padding:0;border:1px solid var(--line);
 <section id="donate"><div class="store"><p class="warn">These are my only wallets. Anything else is fake!</p>
  <div class="w"><b>Monero:</b><code>87FM9LzNzNuGxKAsCWZGGf9fZLha8rU6YYAWXwJwUVTtjKMgjnUyWyYhP6FXN1uvNEgWavUQkfLyG2uJ2RjqaNChMS99RTd</code></div>
  <div class="w"><b>Bitcoin:</b><code>bc1q22htjucgrd5efxznrtmgpvxnuge84ek2xzlufj</code></div></div></section>
+<section id="about"><h2>About</h2>
+ <img class="shot" src="/macOSyouXNG.png" alt="YouXNG open in Safari at 127.0.0.1:3003">
+ <p>YouXNG is a video downloader that runs on your own computer, powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>. The name comes from YouTube and SearXNG, which you can also host yourself.</p>
+ <h3>Downloading</h3>
+ <p>Paste or drop a link on Home and press Enter, or use Search YouTube to find a video. Then save it as video or audio.</p>
+ <h3>Supported sites</h3>
+ <p>YouTube, Twitter (X), TikTok, Reddit, SoundCloud, Twitch, Bluesky and Newgrounds.</p>
+ <h3>Formats</h3>
+ <p>Video: MP4, MKV. Audio: MP3, OGG, M4A, FLAC, WAV, OPUS.</p>
+ <h3>Privacy</h3>
+ <p>YouXNG only listens on 127.0.0.1, so other devices on your network cannot reach it. Settings are saved in your browser. Searches, downloads and thumbnails connect to the sites involved, and the Updates tab checks GitHub and PyPI.</p>
+ <h3>Built with</h3>
+ <p>Python, Flask, yt-dlp, ffmpeg, and plain HTML, CSS and JavaScript.</p>
+ <h3>Source and licence</h3>
+ <p><a href="https://github.com/kynorie/youxng" target="_blank" rel="noopener">github.com/kynorie/youxng</a>, GPL-3.0.</p>
+</section>
 </main>
+<dialog id="sdlg" aria-label="Search YouTube">
+ <div class="shead"><input type="text" id="sq" placeholder="Search YouTube" aria-label="Search YouTube" autocomplete="off" enterkeyhint="search"><button id="sgo" aria-label="Search"></button><button id="sclose" aria-label="Close">&times;</button></div>
+ <div id="sbody"><div id="sempty"><p>Don't know what to search? Try these!</p><button class="b">GrapheneOS Showcase</button><button class="b">Mullvad VPN, And Then?</button><button class="b">Why Privacy Matters</button></div><div id="shits"></div><div id="sstat" aria-live="polite"></div></div>
+</dialog>
 <script>
 const $=s=>document.querySelector(s);
 const root=document.documentElement;
@@ -218,9 +282,9 @@ function detect(v){
 url.addEventListener('input',()=>{const k=detect(url.value);if(k&&k!==plat)pick(k)});
 const onHome=()=>$('#home').classList.contains('on');
 const fill=v=>{if(!v||busy)return;url.value=link(v);url.dispatchEvent(new Event('input'));url.focus()};
-addEventListener('paste',e=>{if(onHome()&&!e.target.matches('input')){e.preventDefault();fill(e.clipboardData.getData('text'))}});
+addEventListener('paste',e=>{if(onHome()&&!$('#sdlg').open&&!e.target.matches('input')){e.preventDefault();fill(e.clipboardData.getData('text'))}});
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();if(onHome())fill(e.dataTransfer.getData('text'))});
+addEventListener('drop',e=>{e.preventDefault();if(onHome()&&!$('#sdlg').open)fill(e.dataTransfer.getData('text'))});
 const btn=(textContent,onclick)=>Object.assign(document.createElement('button'),{className:'b',textContent,onclick});
 const has=n=>fetch('/api/check/'+n).then(r=>r.json()).then(j=>j.ok).catch(()=>false);
 function fail(m,again,cls='err'){
@@ -235,23 +299,34 @@ function fail(m,again,cls='err'){
 }
 ['focus','click','input'].forEach(e=>url.addEventListener(e,()=>msg.classList.contains('err')&&(msg.hidden=true)));
 url.addEventListener('input',()=>msg.classList.contains('ready')&&(msg.hidden=true));
-async function post(p,body){
- const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function post(p,body,signal){
+ const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
  const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong.');return j}
 
 const AUD=['mp3','ogg','m4a','flac','wav','opus'],isA=f=>AUD.includes(f);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const saveFile=tok=>{const a=Object.assign(document.createElement('a'),{href:'/api/file/'+tok,download:''});a.hidden=true;document.body.append(a);a.click();a.remove()};
 const alive=async tok=>{try{return (await fetch('/api/file/'+tok,{method:'HEAD'})).ok}catch{return false}};
-let busy=false,cur;
+let busy=false,cur,ctl;
+const note=t(''),line=t('');
+line.className='line';line.append(note,btn('Cancel',()=>{ctl.abort();msg.hidden=true}));
+const working=s=>{
+ ctl.signal.throwIfAborted();
+ note.textContent=s;
+ if(line.parentNode!==msg)show('ok',line);
+ msg.hidden=false;
+};
 async function prep(fmt,res){
  const name="Downloading '"+short(cur.title)+"'... "+lab(fmt)+' ';
- show('ok',t(name+'0%'));
+ working(name+'0%');
+ const sig=ctl.signal;
  const j=await post('/api/prepare',{url:cur.url,platform:cur.platform,fmt,res,name:cfg.name,custom:cfg.cname.trim()});
+ const stopJob=()=>fetch('/api/cancel/'+j.job,{method:'POST'});
+ if(sig.aborted)stopJob();else sig.addEventListener('abort',stopJob,{once:true});
  for(;;){
-  const s=await (await fetch('/api/progress/'+j.job)).json();
+  const s=await (await fetch('/api/progress/'+j.job,{signal:sig})).json();
   if(s.error)throw new Error(s.error);
-  show('ok',t(name+s.pct+'%'));
+  working(name+s.pct+'%');
   if(s.status==='done')return s.token;
   await wait(400);
  }
@@ -261,9 +336,9 @@ async function go(){
  const v=link(url.value),found=detect(v);
  if(!found)return show('err',t('Please add a '+P[plat].name+' link!'));
  pick(found);
- busy=true;show('ok',t('Finding video...'));
+ busy=true;ctl=new AbortController();working('Finding video...');
  try{
-  cur=await post('/api/info',{url:v,platform:plat});cur.platform=plat;cur.files={};
+  cur=await post('/api/info',{url:v,platform:plat},ctl.signal);cur.platform=plat;cur.files={};
   const auto=cfg.type==='manual'?null:(cfg.type==='mp3'||cur.audio_only?cfg.afmt:cfg.vfmt);
   const list=cur.audio_only?[cfg.afmt]:[cfg.vfmt,cfg.afmt];
   if(auto&&list[1]===auto)list.reverse();
@@ -273,7 +348,7 @@ async function go(){
    if(f===auto){saveFile(cur.files[f].token);await wait(400)}
   }
   busy=false;ready();
- }catch(e){busy=false;fail(e.message,go)}
+ }catch(e){busy=false;ctl.signal.aborted?msg.hidden=true:fail(e.message,go)}
 }
 function ready(sel='best'){
  const q=document.createElement('select');
@@ -284,9 +359,9 @@ function ready(sel='best'){
   if(busy)return;
   const want=isA(k)?'':res(),have=cur.files[k];
   if(have&&have.res===want&&await alive(have.token))return saveFile(have.token);
-  busy=true;
+  busy=true;ctl=new AbortController();
   try{const token=await prep(k,want||'best');cur.files[k]={token,res:want};busy=false;saveFile(token);ready(q.value)}
-  catch(e){busy=false;fail(e.message,()=>ready(q.value))}
+  catch(e){busy=false;ctl.signal.aborted?ready(q.value):fail(e.message,()=>ready(q.value))}
  }});
  const acts=t('');acts.className='acts';
  if(cfg.res==='choose'&&!cur.audio_only)acts.append(q);
@@ -333,9 +408,63 @@ async function checks(){
   const [r]=await Promise.all([fetch('/api/check/'+n).then(r=>r.json()).catch(()=>({ok:false})),wait(450)]);
   if(!r.ok)bad.push(n);
  }
- if(!bad.length){box.hidden=true;return}
+ if(!bad.length){box.animate({opacity:0,transform:'translate(-50%,14px)'},{duration:200,fill:'forwards'}).onfinish=()=>box.hidden=true;return}
  box.className='card err';
  box.replaceChildren(t('WARNING!','b'),...bad.map(n=>t('['+n+'] cannot be found!')),btn('Check again',checks));
 }
+const sdlg=$('#sdlg'),sq=$('#sq'),shits=$('#shits'),sstat=$('#sstat'),seen=new Set();
+let query='',start=0,stale=false,timer,sctl;
+$('#sgo').innerHTML=$('#go').innerHTML;
+const say=(...kids)=>sstat.replaceChildren(...kids);
+function hit(v){
+ const b=Object.assign(document.createElement('button'),{className:'hit'});
+ const img=Object.assign(new Image(),{alt:'',loading:'lazy',referrerPolicy:'no-referrer',src:'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'});
+ const info=t('','span'),who=t(v.author,'small');
+ info.append(t(v.title,'b'),who);
+ b.append(img,info);
+ b.onclick=()=>{
+  if(busy){who.textContent='Wait for the current download to finish.';setTimeout(()=>who.textContent=v.author,2000);return}
+  sdlg.close();fill('https://www.youtube.com/watch?v='+v.id);go();
+ };
+ return b;
+}
+async function find(){
+ sctl?.abort();
+ const c=sctl=new AbortController();
+ stale=false;
+ say(CHK.find(n=>n.nodeName==='svg').cloneNode(true),t('Fetching results...'),btn('Cancel',()=>{
+  c.abort();stale=!seen.size;
+  say(seen.size?btn('Search More',find):t('Search cancelled.'));
+ }));
+ try{
+  const r=await fetch('/api/search?'+new URLSearchParams({q:query,start}),{signal:c.signal});
+  if(!r.ok)throw new Error();
+  const j=await r.json();
+  for(const v of j.results)if(!seen.has(v.id)){seen.add(v.id);shits.append(hit(v))}
+  start+=10;
+  if(!seen.size)say(t('No results found.'));
+  else say(j.more?btn('Search More',find):t('No more from here...'));
+ }catch{
+  if(c.signal.aborted)return;
+  stale=!seen.size;
+  say(t('Failed to fetch results.'),btn('Try again',find));
+ }
+}
+function search(){
+ clearTimeout(timer);
+ const q=sq.value.trim();
+ $('#sempty').hidden=!!q;
+ if(q===query&&!stale)return;
+ sctl?.abort();
+ query=q;start=0;stale=false;seen.clear();shits.replaceChildren();$('#sbody').scrollTop=0;
+ q?find():say();
+}
+$('#sopen').onclick=()=>{sdlg.showModal();sq.select();search()};
+$('#sclose').onclick=()=>sdlg.close();
+$('#sgo').onclick=search;
+document.querySelectorAll('#sempty button').forEach(b=>b.onclick=()=>{sq.value=b.textContent;sq.focus();search()});
+sq.addEventListener('input',()=>{if(sq.value.trim())$('#sempty').hidden=true;clearTimeout(timer);timer=setTimeout(search,700)});
+sq.addEventListener('keydown',e=>e.key==='Enter'&&!e.isComposing&&search());
+
 checks();
 </script></body></html>
