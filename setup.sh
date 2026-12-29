@@ -6,6 +6,7 @@ missing() {
     ! command -v ffmpeg >/dev/null ||
     ! command -v ffprobe >/dev/null ||
     ! python3 -c 'import ensurepip' 2>/dev/null ||
+    { [ "$(uname)" = Darwin ] && ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; } ||
     { [ ! -f youxng.py ] && ! command -v git >/dev/null; }
 }
 
@@ -21,13 +22,17 @@ if missing; then
         packages=(git python3)
         command -v ffmpeg >/dev/null || packages+=(ffmpeg-free)
         $sudo dnf install -y "${packages[@]}"
+    elif command -v brew >/dev/null; then
+        brew install ffmpeg git python
     else
-        echo "Unsupported system. Install ffmpeg, git and Python 3.9+, then run this again."
+        echo "Unsupported system. Install ffmpeg, git and Python 3.11+, then run this again."
         exit 1
     fi
+    hash -r
 fi
 
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || { echo "Python 3.9 or newer is required."; exit 1; }
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || echo "Python older than 3.11 gets an outdated yt-dlp."
 
 if [ ! -f youxng.py ]; then
     [ -d youxng ] || git clone https://github.com/kynorie/youxng.git
