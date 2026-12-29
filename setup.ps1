@@ -11,7 +11,7 @@ function Install-Tool($id) {
 function Find-Python {
     foreach ($name in "python", "py") {
         if (Test-Tool $name) {
-            & $name -c "import sys; sys.exit(sys.version_info < (3, 9))" *> $null
+            & $name -c "import sys; sys.exit(sys.version_info < (3, 11))" *> $null
             if ($LASTEXITCODE -eq 0) { return $name }
         }
     }
